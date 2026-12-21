@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cetak QR - E-Surat</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .print-sheet { max-width: 720px; }
+        .barcode { max-width: 100%; height: auto; }
+        @media print {
+            @page { margin: 12mm; }
+            body { background: #fff !important; }
+            .no-print { display: none !important; }
+            .print-sheet {
+                max-width: 100%;
+                border: 0 !important;
+                box-shadow: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-body-tertiary min-vh-100 py-4">
+<main class="container">
+    <div id="config-error" class="alert alert-warning d-none" role="alert">
+        Isi <code>SUPABASE_URL</code> dan <code>SUPABASE_ANON_KEY</code> pada <code>config.js</code>.
+    </div>
+    <div id="page-message" class="alert d-none" role="status"></div>
+    <section id="print-sheet" class="print-sheet card border-0 shadow-sm mx-auto d-none">
+        <div class="card-body p-4 p-md-5 text-center">
+            <header class="border-bottom border-2 border-dark pb-3 mb-4">
+                <h1 class="h4 text-uppercase fw-bold mb-1">Dinas Sosial Pemberdayaan Perempuan dan Perlindungan Anak</h1>
+                <p class="h5 mb-0">Kabupaten Manggarai Barat</p>
+            </header>
+            <h2 class="h5 fw-bold mb-4">Informasi Pelacakan Surat</h2>
+            <div class="text-start mx-auto mb-4" style="max-width: 520px;">
+                <p class="mb-2"><strong>Nomor Surat:</strong> <span id="letter-number"></span></p>
+                <p class="mb-2"><strong>Kode Tracking:</strong> <span id="letter-code"></span></p>
+            </div>
+            <div id="qr-code" class="d-flex justify-content-center mb-2"></div>
+            <svg id="barcode" class="barcode mb-3"></svg>
+            <p id="public-url" class="small text-break mb-4 no-print"></p>
+            <button type="button" class="btn btn-primary no-print" onclick="window.print()">Cetak</button>
+            <a href="index.html" class="btn btn-outline-secondary no-print">Kembali</a>
+        </div>
+    </section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.12.1/dist/JsBarcode.all.min.js"></script>
+<script type="module" src="cetak-qr.js"></script>
+</body>
+</html>

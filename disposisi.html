@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Disposisi Surat - E-Surat</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-body-tertiary min-vh-100 py-4">
+<main class="container" style="max-width: 900px;">
+    <header class="d-flex justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold text-primary mb-1">Disposisi Surat</h1>
+            <p class="text-secondary mb-0">Tambah status dan catatan disposisi.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="index.html" class="btn btn-outline-secondary">Beranda</a>
+            <button id="logout-button" class="btn btn-outline-danger d-none" type="button">Logout</button>
+        </div>
+    </header>
+    <div id="config-error" class="alert alert-warning d-none" role="alert">
+        Isi <code>SUPABASE_URL</code> dan <code>SUPABASE_ANON_KEY</code> pada <code>config.js</code>.
+    </div>
+    <div id="page-message" class="alert d-none" role="status"></div>
+    <section id="disposition-panel" class="d-none">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-primary text-white fw-bold py-3">Informasi Surat</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">Kode Tracking</dt><dd id="letter-code" class="col-sm-9"></dd>
+                    <dt class="col-sm-3">Nomor Surat</dt><dd id="letter-number" class="col-sm-9"></dd>
+                    <dt class="col-sm-3">Pengirim</dt><dd id="letter-sender" class="col-sm-9"></dd>
+                    <dt class="col-sm-3">Perihal</dt><dd id="letter-subject" class="col-sm-9"></dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-warning-subtle fw-bold py-3">Tambah Riwayat Disposisi</div>
+            <div class="card-body">
+                <form id="disposition-form" class="row g-3">
+                    <div class="col-md-4">
+                        <label for="unit-tujuan" class="form-label">Diteruskan ke</label>
+                        <select id="unit-tujuan" name="unit_tujuan" class="form-select" required>
+                            <option>Kepala Kantor / Pimpinan</option>
+                            <option>Sekretariat / Tata Usaha</option>
+                            <option>Bidang Pelayanan / Teknis</option>
+                            <option>Arsip / Selesai</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="status-publik" class="form-label">Status publik</label>
+                        <input id="status-publik" name="status_publik" class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="catatan-internal" class="form-label">Catatan internal</label>
+                        <input id="catatan-internal" name="catatan_internal" class="form-control">
+                    </div>
+                    <div class="col-12">
+                        <button id="save-disposition" class="btn btn-primary" type="submit">Simpan Disposisi</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <section class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-bold py-3">Riwayat Disposisi</div>
+            <ul id="disposition-logs" class="list-group list-group-flush"></ul>
+        </section>
+    </section>
+</main>
+<script type="module" src="disposisi.js"></script>
+</body>
+</html>

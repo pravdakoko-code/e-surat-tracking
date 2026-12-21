@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>E-Surat Manggarai Barat</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        @media print {
+            @page { margin: 8mm; }
+            body * { visibility: hidden !important; }
+            #receipt, #receipt * { visibility: visible !important; }
+            #receipt {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 80mm;
+                max-width: 100%;
+                margin: 0 !important;
+                padding: 6mm !important;
+                border: 1px solid #333 !important;
+                border-radius: 0 !important;
+                background: #fff !important;
+                color: #000 !important;
+                box-shadow: none !important;
+                break-inside: avoid;
+            }
+            #receipt .no-print { display: none !important; }
+            #receipt .receipt-content {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 3mm !important;
+            }
+            #receipt .receipt-fields { font-size: 10pt; }
+            #receipt .qr-wrap { align-self: center !important; }
+            #receipt .barcode { max-width: 100%; height: auto; }
+        }
+    </style>
+</head>
+<body class="bg-body-tertiary min-vh-100 py-4">
+<main class="container">
+    <header class="d-flex justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold text-primary mb-1">Sistem Persuratan</h1>
+            <p class="text-secondary mb-0">Dinas Sosial Pemberdayaan Perempuan dan Perlindungan Anak Kabupaten Manggarai Barat</p>
+        </div>
+        <button id="logout-button" type="button" class="btn btn-outline-danger d-none">Logout</button>
+    </header>
+
+    <div id="config-error" class="alert alert-warning d-none" role="alert">
+        Isi <code>SUPABASE_URL</code> dan <code>SUPABASE_ANON_KEY</code> pada <code>config.js</code> sebelum menggunakan aplikasi.
+    </div>
+    <div id="page-message" class="alert d-none" role="status"></div>
+
+    <section id="login-panel" class="card border-0 shadow-sm mx-auto d-none" style="max-width: 440px;">
+        <div class="card-body p-4">
+            <h2 class="h4 fw-bold mb-3">Login Petugas</h2>
+            <form id="login-form" class="vstack gap-3">
+                <div>
+                    <label for="login-email" class="form-label">Email admin</label>
+                    <input id="login-email" name="email" type="email" class="form-control" autocomplete="username" required>
+                </div>
+                <div>
+                    <label for="login-password" class="form-label">Password</label>
+                    <input id="login-password" name="password" type="password" class="form-control" autocomplete="current-password" required>
+                </div>
+                <button id="login-button" type="submit" class="btn btn-primary">Login</button>
+            </form>
+        </div>
+    </section>
+
+    <section id="app-panel" class="d-none">
+        <section id="receipt" class="alert alert-success shadow-sm mb-4 d-none">
+            <div class="receipt-content d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                <div>
+                    <h2 class="h5 fw-bold no-print">Tanda Terima Surat Berhasil Dibuat</h2>
+                    <div class="receipt-fields">
+                        <p class="mb-1"><strong>Nama Instansi:</strong> <span id="receipt-sender"></span></p>
+                        <p class="mb-1"><strong>Kode Tracking:</strong> <span id="receipt-code"></span></p>
+                        <p class="mb-1"><strong>Nomor Surat:</strong> <span id="receipt-number"></span></p>
+                        <p class="mb-1"><strong>Perihal:</strong> <span id="receipt-subject"></span></p>
+                    </div>
+                    <small class="d-block text-break no-print">Lacak: <a id="receipt-link" target="_blank" rel="noopener"></a></small>
+                    <button id="print-receipt" type="button" class="btn btn-success btn-sm mt-3 no-print">Cetak Struk</button>
+                </div>
+                <div class="qr-wrap text-center bg-white p-2 border rounded align-self-start align-self-md-center">
+                    <div id="receipt-qr"></div>
+                    <svg id="receipt-barcode" class="barcode mt-2"></svg>
+                </div>
+            </div>
+        </section>
+
+        <section class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-primary text-white fw-bold py-3">Input Surat Masuk Baru</div>
+            <div class="card-body">
+                <form id="letter-form" class="row g-3">
+                    <div class="col-md-4">
+                        <label for="nomor-surat" class="form-label">Nomor Surat</label>
+                        <input id="nomor-surat" name="nomor_surat" class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="pengirim" class="form-label">Nama Instansi/Pengirim</label>
+                        <input id="pengirim" name="pengirim" class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="perihal" class="form-label">Perihal</label>
+                        <input id="perihal" name="perihal" class="form-control" required>
+                    </div>
+                    <div class="col-12">
+                        <button id="save-letter" type="submit" class="btn btn-primary">Simpan &amp; Buat Tanda Terima</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <section class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-bold py-3">Daftar Surat Masuk</div>
+            <div class="card-body table-responsive">
+                <table class="table table-bordered table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr><th>Kode Tracking</th><th>Nomor Surat</th><th>Pengirim</th><th>Perihal</th><th>Aksi</th></tr>
+                    </thead>
+                    <tbody id="letter-rows"></tbody>
+                </table>
+            </div>
+        </section>
+    </section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.12.1/dist/JsBarcode.all.min.js"></script>
+<script type="module" src="index.js"></script>
+</body>
+</html>
